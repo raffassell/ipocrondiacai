@@ -10,7 +10,7 @@ export default async (req) => {
 
   try {
     const body = await req.json();
-    const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+   const models = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
     let lastStatus = 500;
     let lastData = { error: "Nessun modello disponibile" };
 
