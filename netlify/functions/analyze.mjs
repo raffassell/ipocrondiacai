@@ -10,17 +10,38 @@ export default async (req) => {
 
   try {
     const body = await req.json();
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+    const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    let lastStatus = 500;
+    let lastData = { error: "Nessun modello disponibile" };
+
+    for (const model of models) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      );
+
+      const data = await response.json();
+      if (response.ok) {
+        return new Response(JSON.stringify(data), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
       }
-    );
-    const data = await response.json();
-    return new Response(JSON.stringify(data), {
-      status: response.status,
+
+      lastStatus = response.status;
+      lastData = data;
+      // Se è 503 (sovraccarico) o 429 (limite), prova automaticamente il modello successivo
+      if (response.status !== 503 && response.status !== 429) {
+        break;
+      }
+    }
+
+    return new Response(JSON.stringify(lastData), {
+      status: lastStatus,
       headers: { "Content-Type": "application/json" },
     });
   } catch (err) {
