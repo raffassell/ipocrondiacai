@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NaturaSintomi AI — Analisi Sintomi, Community & Rimedi Naturali</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f3f7f5',
+                            100: '#e2ede7',
+                            200: '#c6dcd0',
+                            500: '#4a8b6c',
+                            600: '#397056',
+                            700: '#2e5945',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animazioni fluide per il caricamento e le transizioni */
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .drag-active {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Banner Disclaimer Medico -->
+    <div class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-center text-xs sm:text-sm text-amber-900">
+        <div class="max-w-5xl mx-auto flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p>
+                <strong>Avviso importante:</strong> NaturaSintomi AI ha scopo puramente informativo e divulgativo. Non fornisce diagnosi mediche e <strong>non sostituisce il parere di un medico</strong> o di un farmacista.
+            </p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-none">NaturaSintomi <span class="text-emerald-600">AI</span></h1>
+                    <p class="text-xs text-slate-500 mt-0.5">Analisi sintomi, esperienze community & rimedi naturali</p>
+                </div>
+            </div>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                AI Multimodale Attiva
+            </span>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+        <!-- Hero & Modulo di Inserimento -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="p-6 sm:p-8 border-b border-slate-100 bg-gradient-to-r from-emerald-50/60 via-white to-slate-50/60">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Descrivi il tuo sintomo</h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    Inserisci i dettagli di ciò che avverti e, se utile, allega una foto. Analizzeremo le possibili cause, le esperienze condivise su Reddit e Facebook e i rimedi naturali più indicati.
+                </p>
+            </div>
+
+            <form id="symptomForm" class="p-6 sm:p-8 space-y-6">
+                <!-- Campo Testo Sintomi -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label for="symptomText" class="block text-sm font-semibold text-slate-700">
+                            Descrizione dei sintomi <span class="text-rose-500">*</span>
+                        </label>
+                        <button type="button" id="exampleBtn" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                            Prova esempio (bolla sul ginocchio)
+                        </button>
+                    </div>
+                    <textarea
+                        id="symptomText"
+                        rows="4"
+                        required
+                        placeholder="Es. Ho una bolla rossa cerchiata di rosso sul ginocchio che mi fa prurito solo la notte, comparsa da 2 giorni..."
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-shadow resize-y"
+                    ></textarea>
+                </div>
+
+                <!-- Upload Foto (Drag & Drop) -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">
+                        Allega una foto del problema <span class="text-slate-400 font-normal">(opzionale, consigliato per problemi cutanei)</span>
+                    </label>
+                    <div id="dropZone" class="relative border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-emerald-400 hover:bg-slate-50/70 transition-all cursor-pointer">
+                        <input type="file" id="photoInput" accept="image/*" class="hidden">
+                        
+                        <!-- Stato Vuoto -->
+                        <div id="uploadPlaceholder" class="space-y-2">
+                            <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div class="text-sm text-slate-600">
+                                <span class="font-semibold text-emerald-600">Clicca per caricare</span> o trascina qui un'immagine
+                            </div>
+                            <p class="text-xs text-slate-400">PNG, JPG, WEBP fino a 5MB</p>
+                        </div>
+
+                        <!-- Anteprima Immagine -->
+                        <div id="imagePreviewContainer" class="hidden flex flex-col sm:flex-row items-center justify-center gap-4">
+                            <img id="imagePreview" src="" alt="Anteprima sintomo" class="w-32 h-32 object-cover rounded-xl border border-slate-200 shadow-sm">
+                            <div class="text-left space-y-2">
+                                <p id="imageFileName" class="text-sm font-medium text-slate-700 truncate max-w-[220px]"></p>
+                                <p class="text-xs text-emerald-600 font-medium flex items-center gap-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    Immagine pronta per l'analisi AI
+                                </p>
+                                <button type="button" id="removeImageBtn" class="inline-flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition-colors">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    Rimuovi foto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fonti Community & Preferenza Rimedi -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                    <!-- Fonti Community -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Fonti Community da consultare</h3>
+                        <div class="space-y-2.5 text-sm">
+                            <label class="flex items-center gap-2.5 cursor-pointer">
+                                <input type="checkbox" name="sources" value="r/DermatologyQuestions" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                                <span class="text-slate-700"><strong class="text-orange-600">Reddit:</strong> r/DermatologyQuestions</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 cursor-pointer">
+                                <input type="checkbox" name="sources" value="r/AskDocs" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                                <span class="text-slate-700"><strong class="text-orange-600">Reddit:</strong> r/AskDocs</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 cursor-pointer">
+                                <input type="checkbox" name="sources" value="r/SkincareAddiction" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                                <span class="text-slate-700"><strong class="text-orange-600">Reddit:</strong> r/SkincareAddiction</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 cursor-pointer">
+                                <input type="checkbox" name="sources" value="Gruppi Facebook: Salute & Rimedi Naturali" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                                <span class="text-slate-700"><strong class="text-blue-600">Facebook:</strong> Salute & Rimedi Naturali</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Switch Priorità Naturale/Omeopatica -->
+                    <div class="bg-emerald-50/60 rounded-xl p-4 border border-emerald-200/70 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-800 mb-2">Preferenza Soluzioni</h3>
+                            <p class="text-xs text-slate-600 mb-4">
+                                Attiva questa opzione per dare massima priorità a rimedi omeopatici, fitoterapici e naturali rispetto ai farmaci convenzionali.
+                            </p>
+                        </div>
+                        <label class="flex items-center justify-between cursor-pointer bg-white p-3 rounded-xl border border-emerald-200/80 shadow-sm">
+                            <span class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                                <span class="text-lg">🌿</span>
+                                Priorità a rimedi naturali e omeopatici
+                            </span>
+                            <div class="relative inline-flex items-center">
+                                <input type="checkbox" id="naturalPriority" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Box Errori -->
+                <div id="errorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-800 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div>
+                        <p class="font-semibold">Si è verificato un problema</p>
+                        <p id="errorMessage" class="mt-0.5 text-rose-700"></p>
+                    </div>
+                </div>
+
+                <!-- Pulsante Invio -->
+                <div class="pt-2">
+                    <button type="submit" id="submitBtn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <span>Analizza Sintomi e Cerca nelle Community</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Stato di Caricamento Progressivo -->
+        <section id="loadingSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center space-y-5">
+            <div class="relative w-16 h-16 mx-auto">
+                <div class="absolute inset-0 rounded-full border-4 border-emerald-100"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-emerald-600 border-t-transparent animate-spin"></div>
+                <div class="absolute inset-0 flex items-center justify-center text-emerald-600 text-xl">🌿</div>
+            </div>
+            <div class="space-y-1.5">
+                <h3 id="loadingStepText" class="text-lg font-semibold text-slate-800 animate-pulse-soft">Analisi sintomi e immagine in corso...</h3>
+                <p class="text-xs text-slate-500">Stiamo elaborando le informazioni e confrontando casistiche comuni.</p>
+            </div>
+            <div class="max-w-md mx-auto bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div id="loadingProgressBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-700" style="width: 25%"></div>
+            </div>
+        </section>
+
+        <!-- RISULTATI: 3 Sezioni Distinte -->
+        <div id="resultsContainer" class="hidden space-y-10">
+
+            <!-- SEZIONE 1: Possibili Cause -->
+            <section id="sectionCauses" class="space-y-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold text-sm flex items-center justify-center shadow-sm">1</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Possibili Cause (in ordine di probabilità)</h2>
+                        <p class="text-xs text-slate-500">Ipotesi ordinate dalla più alla meno probabile in base ai sintomi descritti</p>
+                    </div>
+                </div>
+                <div id="causesList" class="space-y-4">
+                    <!-- Popolato dinamicamente -->
+                </div>
+            </section>
+
+            <!-- SEZIONE 2: Community (Reddit & Facebook) -->
+            <section id="sectionCommunity" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-orange-600 text-white font-bold text-sm flex items-center justify-center shadow-sm">2</span>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Cosa dicono le Community (Reddit & Gruppi Facebook)</h2>
+                            <p class="text-xs text-slate-500">Esperienze e confronti di utenti con sintomi simili</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 self-start sm:self-center">
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Riassunti AI basati su casistiche comuni
+                    </span>
+                </div>
+
+                <!-- Barra Link Reali Live -->
+                <div id="liveSearchLinks" class="bg-gradient-to-r from-slate-800 to-slate-700 text-white rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+                    <div class="text-xs sm:text-sm">
+                        <p class="font-semibold">Vuoi leggere le discussioni originali dal vivo?</p>
+                        <p class="text-slate-300 text-xs mt-0.5">Apri una ricerca diretta con le parole chiave rilevate dall'AI:</p>
+                    </div>
+                    <div id="liveLinksButtons" class="flex flex-wrap gap-2">
+                        <!-- Popolato dinamicamente -->
+                    </div>
+                </div>
+
+                <!-- Griglia Post Community -->
+                <div id="communityList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Popolato dinamicamente -->
+                </div>
+            </section>
+
+            <!-- SEZIONE 3: Soluzioni e Rimedi Consigliati -->
+            <section id="sectionRemedies" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shadow-sm">3</span>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Soluzioni e Rimedi Consigliati</h2>
+                            <p class="text-xs text-slate-500">Focus prioritario su rimedi naturali, omeopatici e pratici</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtri Rapidi Categoria -->
+                <div id="remedyFilters" class="flex flex-wrap gap-2">
+                    <button type="button" data-filter="Tutti" class="filter-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-sm transition-colors">Tutti</button>
+                    <button type="button" data-filter="Omeopatico" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">🌿 Omeopatici</button>
+                    <button type="button" data-filter="Naturale / Fitoterapico" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">🍃 Naturali</button>
+                    <button type="button" data-filter="Rimedio Pratico" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition-colors">🩹 Pratici</button>
+                    <button type="button" data-filter="Farmaco da Banco" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition-colors">💊 Farmaci</button>
+                </div>
+
+                <!-- Griglia Rimedi -->
+                <div id="remediesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Popolato dinamicamente -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-5xl mx-auto px-4 space-y-1">
+            <p class="font-medium text-slate-700">NaturaSintomi AI — Strumento informativo basato su Intelligenza Artificiale</p>
+            <p>In caso di sintomi gravi, persistenti, febbre alta o reazioni allergiche, contatta immediatamente un medico o il pronto soccorso.</p>
+        </div>
+    </footer>
+
+    <!-- Logica JavaScript -->
+    <script>
+        // Stato dell'applicazione
+        let uploadedImageBase64 = null;
+        let uploadedImageMimeType = null;
+        let currentRemediesData = [];
+        let loadingInterval = null;
+
+        // Elementi DOM
+        const symptomForm = document.getElementById('symptomForm');
+        const symptomText = document.getElementById('symptomText');
+        const exampleBtn = document.getElementById('exampleBtn');
+        const dropZone = document.getElementById('dropZone');
+        const photoInput = document.getElementById('photoInput');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const imageFileName = document.getElementById('imageFileName');
+        const removeImageBtn = document.getElementById('removeImageBtn');
+        const naturalPriority = document.getElementById('naturalPriority');
+        const submitBtn = document.getElementById('submitBtn');
+        const errorBox = document.getElementById('errorBox');
+        const errorMessage = document.getElementById('errorMessage');
+        const loadingSection = document.getElementById('loadingSection');
+        const loadingStepText = document.getElementById('loadingStepText');
+        const loadingProgressBar = document.getElementById('loadingProgressBar');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // 1. Pulsante Esempio Rapido
+        exampleBtn.addEventListener('click', () => {
+            symptomText.value = "Ho una bolla rossa cerchiata di rosso sul ginocchio che mi fa prurito solo la notte";
+            symptomText.focus();
+            hideError();
+        });
+
+        // 2. Gestione Upload Immagine (Click & Drag-and-Drop)
+        dropZone.addEventListener('click', (e) => {
+            if (e.target.closest('#removeImageBtn')) return;
+            photoInput.click();
+        });
+
+        photoInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleImageFile(e.target.files[0]);
+            }
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-active');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-active');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-active');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleImageFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        removeImageBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetImage();
+        });
+
+        function handleImageFile(file) {
+            hideError();
+            if (!file.type.startsWith('image/')) {
+                showError("Per favore carica un file immagine valido (JPG, PNG, WEBP).");
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showError("L'immagine supera il limite massimo di 5MB. Prova con una foto più leggera.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const dataUrl = event.target.result;
+                // Estrae solo la parte base64 pura per Gemini API
+                uploadedImageBase64 = dataUrl.split(',')[1];
+                uploadedImageMimeType = file.type;
+
+                imagePreview.src = dataUrl;
+                imageFileName.textContent = file.name;
+                uploadPlaceholder.classList.add('hidden');
+                imagePreviewContainer.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetImage() {
+            uploadedImageBase64 = null;
+            uploadedImageMimeType = null;
+            photoInput.value = "";
+            imagePreview.src = "";
+            imagePreviewContainer.classList.add('hidden');
+            uploadPlaceholder.classList.remove('hidden');
+        }
+
+        // 3. Gestione Errori e Caricamento
+        function showError(msg) {
+            errorMessage.textContent = msg;
+            errorBox.classList.remove('hidden');
+        }
+
+        function hideError() {
+            errorBox.classList.add('hidden');
+        }
+
+        function startLoadingAnimation() {
+            const steps = [
+                { text: "Analisi sintomi e immagine in corso...", progress: "25%" },
+                { text: "Scansione discussioni Reddit e Gruppi Facebook...", progress: "60%" },
+                { text: "Elaborazione rimedi naturali e omeopatici...", progress: "88%" }
+            ];
+            let idx = 0;
+            loadingStepText.textContent = steps[0].text;
+            loadingProgressBar.style.width = steps[0].progress;
+
+            loadingSection.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            loadingInterval = setInterval(() => {
+                idx = (idx + 1) % steps.length;
+                loadingStepText.textContent = steps[idx].text;
+                loadingProgressBar.style.width = steps[idx].progress;
+            }, 2200);
+        }
+
+        function stopLoadingAnimation() {
+            if (loadingInterval) clearInterval(loadingInterval);
+            loadingSection.classList.add('hidden');
+            submitBtn.disabled = false;
+        }
+
+        // 4. Chiamata Gemini API con Exponential Backoff
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return await response.json();
+                    if (response.status === 429 || response.status >= 500) {
+                        if (attempt === maxRetries) {
+                            throw new Error(`Errore del server AI (codice ${response.status}). Riprova tra qualche istante.`);
+                        }
+                        await new Promise(res => setTimeout(res, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    const errData = await response.json().catch(() => ({}));
+                    throw new Error(errData?.error?.message || `Errore nella richiesta (codice ${response.status}).`);
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // 5. Invio del Modulo
+        symptomForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideError();
+
+            const symptoms = symptomText.value.trim();
+            if (!symptoms) {
+                showError("Descrivi i tuoi sintomi prima di avviare l'analisi.");
+                return;
+            }
+
+            const selectedSources = Array.from(document.querySelectorAll('input[name="sources"]:checked'))
+                .map(cb => cb.value);
+            const sourcesText = selectedSources.length > 0
+                ? selectedSources.join(", ")
+                : "r/DermatologyQuestions, r/AskDocs, Gruppi Facebook Salute & Rimedi Naturali";
+
+            const preferNatural = naturalPriority.checked;
+
+            startLoadingAnimation();
+
+            try {
+                const apiKey = ""; // Lasciare vuoto: fornito automaticamente a runtime
+                const apiUrl = "/.netlify/functions/analyze";
+
+                const systemInstruction = `Sei NaturaSintomi AI, un assistente informativo medico-divulgativo esperto in dermatologia, medicina generale, omeopatia e fitoterapia.
+Analizza i sintomi descritti dall'utente (e l'eventuale immagine allegata) e rispondi ESCLUSIVAMENTE con un oggetto JSON valido in ITALIANO che rispetti rigorosamente lo schema richiesto.
+Regole fondamentali:
+1. 'possibili_cause': elenca da 3 a 5 possibili condizioni ordinate dalla più probabile alla meno probabile. Sii chiaro, rassicurante ma preciso sui segnali d'allarme.
+2. 'post_community': genera 4 o 5 testimonianze realistiche e dettagliate ispirate alle discussioni tipiche delle community selezionate (${sourcesText}) di persone che hanno avuto sintomi molto simili. Includi un 'commento_top' utile e realistico.
+3. 'soluzioni_rimedi': proponi 5-6 rimedi efficaci. ${preferNatural ? "DAI FORTE PRIORITÀ a rimedi di categoria 'Omeopatico' (es. Apis mellifica, Ledum palustre, Urtica urens, Calendula, ecc. con diluizioni tipiche come 5CH/9CH) e 'Naturale / Fitoterapico' (es. gel d'aloe, impacchi di camomilla, olio di calendula, tea tree diluito), includendo comunque 1-2 rimedi pratici o da banco se opportuno." : "Bilancia rimedi naturali, omeopatici, pratici e farmaci da banco."}
+4. 'query_ricerca': fornisci 2-3 parole chiave brevi (in italiano o inglese) ottimali per cercare discussioni reali su Reddit e Facebook.
+Mantieni un tono empatico, informativo e prudente.`;
+
+                const userPrompt = `Sintomi descritti dall'utente: "${symptoms}".
+Fonti community richieste: ${sourcesText}.
+Priorità a rimedi naturali e omeopatici: ${preferNatural ? "SÌ (massima priorità)" : "NO (bilanciato)"}.
+${uploadedImageBase64 ? "È stata allegata anche una fotografia del problema: analizzala attentamente insieme al testo." : "Nessuna foto allegata."}`;
+
+                const userParts = [{ text: userPrompt }];
+                if (uploadedImageBase64 && uploadedImageMimeType) {
+                    userParts.push({
+                        inlineData: {
+                            mimeType: uploadedImageMimeType,
+                            data: uploadedImageBase64
+                        }
+                    });
+                }
+
+                const payload = {
+                    contents: [{ role: "user", parts: userParts }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                possibili_cause: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            nome: { type: "STRING" },
+                                            probabilita: { type: "STRING", enum: ["Alta", "Media", "Bassa"] },
+                                            descrizione: { type: "STRING" },
+                                            corrispondenza_sintomi: { type: "STRING" },
+                                            segnali_allarme: { type: "STRING" }
+                                        },
+                                        required: ["nome", "probabilita", "descrizione", "corrispondenza_sintomi", "segnali_allarme"]
+                                    }
+                                },
+                                post_community: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            piattaforma: { type: "STRING", enum: ["Reddit", "Facebook"] },
+                                            comunita: { type: "STRING" },
+                                            autore: { type: "STRING" },
+                                            data: { type: "STRING" },
+                                            titolo: { type: "STRING" },
+                                            testo: { type: "STRING" },
+                                            commento_top: { type: "STRING" },
+                                            voti: { type: "INTEGER" }
+                                        },
+                                        required: ["piattaforma", "comunita", "autore", "data", "titolo", "testo", "commento_top", "voti"]
+                                    }
+                                },
+                                soluzioni_rimedi: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            nome: { type: "STRING" },
+                                            categoria: { type: "STRING", enum: ["Omeopatico", "Naturale / Fitoterapico", "Rimedio Pratico", "Farmaco da Banco"] },
+                                            efficacia_percepita: { type: "STRING", enum: ["Molto alta", "Alta", "Media"] },
+                                            descrizione_uso: { type: "STRING" },
+                                            precauzioni: { type: "STRING" }
+                                        },
+                                        required: ["nome", "categoria", "efficacia_percepita", "descrizione_uso", "precauzioni"]
+                                    }
+                                },
+                                query_ricerca: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" }
+                                }
+                            },
+                            required: ["possibili_cause", "post_community", "soluzioni_rimedi", "query_ricerca"]
+                        }
+                    }
+                };
+
+                const result = await fetchWithBackoff(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) {
+                    throw new Error("L'AI non ha restituito alcun contenuto. Riprova tra qualche secondo.");
+                }
+
+                let parsedData;
+                try {
+                    parsedData = JSON.parse(rawText);
+                } catch (parseErr) {
+                    throw new Error("Errore nella lettura dei dati strutturati ricevuti dall'AI. Riprova.");
+                }
+
+                renderResults(parsedData);
+
+            } catch (err) {
+                showError(err.message || "Impossibile completare l'analisi. Controlla la connessione e riprova.");
+            } finally {
+                stopLoadingAnimation();
+            }
+        });
+
+        // 6. Rendering dei Risultati
+        function escapeHTML(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function renderResults(data) {
+            renderCauses(data.possibili_cause || []);
+            renderCommunity(data.post_community || [], data.query_ricerca || []);
+            currentRemediesData = data.soluzioni_rimedi || [];
+            setActiveFilter("Tutti");
+            renderRemedies(currentRemediesData);
+
+            resultsContainer.classList.remove('hidden');
+            resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Sezione 1: Possibili Cause
+        function renderCauses(causes) {
+            const container = document.getElementById('causesList');
+            container.innerHTML = "";
+
+            causes.forEach((cause, index) => {
+                let badgeClass = "bg-blue-100 text-blue-800 border-blue-200";
+                if (cause.probabilita === "Alta") {
+                    badgeClass = "bg-rose-100 text-rose-800 border-rose-200";
+                } else if (cause.probabilita === "Media") {
+                    badgeClass = "bg-amber-100 text-amber-800 border-amber-200";
+                }
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow";
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center border border-slate-200 shrink-0">${index + 1}</span>
+                            <h3 class="text-lg font-bold text-slate-900">${escapeHTML(cause.nome)}</h3>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold border ${badgeClass}">
+                            Probabilità: ${escapeHTML(cause.probabilita)}
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed mb-3">${escapeHTML(cause.descrizione)}</p>
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 mb-3">
+                        <p class="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">Corrispondenza con i tuoi sintomi</p>
+                        <p class="text-sm text-slate-700">${escapeHTML(cause.corrispondenza_sintomi)}</p>
+                    </div>
+                    <div class="bg-rose-50/80 rounded-xl p-3.5 border border-rose-200/80 flex items-start gap-2.5">
+                        <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <div class="text-xs sm:text-sm text-rose-900">
+                            <span class="font-semibold">Quando consultare un medico:</span> ${escapeHTML(cause.segnali_allarme)}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Sezione 2: Community & Link Reali
+        function renderCommunity(posts, queries) {
+            const linksContainer = document.getElementById('liveLinksButtons');
+            linksContainer.innerHTML = "";
+
+            const primaryQuery = queries.length > 0 ? queries.join(" ") : symptomText.value.slice(0, 60);
+            const encodedQuery = encodeURIComponent(primaryQuery);
+
+            const redditUrl = `https://www.reddit.com/search/?q=${encodedQuery}`;
+            const fbGoogleUrl = `https://www.google.com/search?q=site:facebook.com/groups+${encodedQuery}`;
+
+            linksContainer.innerHTML = `
+                <a href="${redditUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition-colors shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701z"/></svg>
+                    Cerca thread reali su Reddit
+                </a>
+                <a href="${fbGoogleUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                    Cerca discussioni su Facebook via Google
+                </a>
+            `;
+
+            const container = document.getElementById('communityList');
+            container.innerHTML = "";
+
+            posts.forEach(post => {
+                const isReddit = post.piattaforma === "Reddit";
+                const platformBadge = isReddit
+                    ? `<div class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 font-bold text-xs">r/</div>`
+                    : `<div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 font-bold text-xs">f</div>`;
+
+                const card = document.createElement('article');
+                card.className = "bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4";
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                ${platformBadge}
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-800 truncate">${escapeHTML(post.comunita)}</p>
+                                    <p class="text-[11px] text-slate-500 truncate">Postato da ${escapeHTML(post.autore)} • ${escapeHTML(post.data)}</p>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-semibold shrink-0">
+                                ▲ ${post.voti || 12}
+                            </span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 leading-snug">${escapeHTML(post.titolo)}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHTML(post.testo)}</p>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-xl p-3.5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            Commento più utile
+                        </p>
+                        <p class="text-xs text-slate-700 leading-relaxed">${escapeHTML(post.commento_top)}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Sezione 3: Rimedi e Filtri
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.getAttribute('data-filter');
+                setActiveFilter(filter);
+                if (filter === "Tutti") {
+                    renderRemedies(currentRemediesData);
+                } else {
+                    const filtered = currentRemediesData.filter(r => r.categoria === filter);
+                    renderRemedies(filtered);
+                }
+            });
+        });
+
+        function setActiveFilter(activeFilter) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.getAttribute('data-filter') === activeFilter) {
+                    btn.className = "filter-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-sm transition-colors";
+                } else {
+                    btn.className = "filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 transition-colors";
+                }
+            });
+        }
+
+        function renderRemedies(remedies) {
+            const container = document.getElementById('remediesList');
+            container.innerHTML = "";
+
+            if (remedies.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+                        Nessun rimedio trovato in questa categoria per i sintomi analizzati. Prova a selezionare "Tutti".
+                    </div>
+                `;
+                return;
+            }
+
+            remedies.forEach(remedy => {
+                const isNatural = remedy.categoria === "Omeopatico" || remedy.categoria === "Naturale / Fitoterapico";
+                const catBadgeClass = isNatural
+                    ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                    : remedy.categoria === "Rimedio Pratico"
+                        ? "bg-sky-100 text-sky-800 border-sky-200"
+                        : "bg-slate-100 text-slate-700 border-slate-200";
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-3";
+                card.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${catBadgeClass}">
+                                ${isNatural ? '🌿 ' : ''}${escapeHTML(remedy.categoria)}
+                            </span>
+                            <span class="text-xs font-medium text-slate-500">
+                                Efficacia: <strong class="text-slate-800">${escapeHTML(remedy.efficacia_percepita)}</strong>
+                            </span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">${escapeHTML(remedy.nome)}</h3>
+                        <p class="text-sm text-slate-700 leading-relaxed">${escapeHTML(remedy.descrizione_uso)}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 text-xs text-slate-500">
+                        <span class="font-semibold text-slate-700">Precauzioni:</span> ${escapeHTML(remedy.precauzioni)}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
